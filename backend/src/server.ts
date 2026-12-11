@@ -1,7 +1,11 @@
+import { PrismaClient } from '@prisma/client';
 import { createApp } from './app';
+import { loadConfig } from './config';
+import { systemClock } from './shared/clock';
 
-const port = Number(process.env.PORT ?? 3000);
+const config = loadConfig();
+const prisma = new PrismaClient();
 
-createApp().listen(port, () => {
-  console.log(`API listening on http://localhost:${port}`);
+createApp({ prisma, clock: systemClock, jwtSecret: config.jwtSecret }).listen(config.port, () => {
+  console.log(`API listening on http://localhost:${config.port}`);
 });

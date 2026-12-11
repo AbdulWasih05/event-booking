@@ -8,18 +8,18 @@ Rough plan: M0 to M2 on Saturday, M3 to M5 on Sunday.
 
 ## M0: Setup
 
-- [~] **T0.1** Repo init: `.gitignore`, `.editorconfig`, README stub, folder layout, `.env.example`. (chore)
-- [~] **T0.2** Backend scaffold: TS strict, Express `createApp`, Jest + Supertest, ESLint + Prettier. First test-first behaviour: `GET /api/health`.
-- [~] **T0.3** Prisma + SQLite: User, Event, Booking schema, migration, test DB setup and reset helper.
-- [ ] **T0.4** Error handling: `AppError` family, error middleware, zod `validate` middleware, 404 for unknown routes. Test-first.
-- [~] **T0.5** GitHub Actions CI: lint, typecheck, test for the backend (frontend added in T3.1).
+- [x] **T0.1** Repo init: `.gitignore`, `.editorconfig`, README stub, folder layout, `.env.example`. (chore) `aab3fbe`
+- [x] **T0.2** Backend scaffold: TS strict, Express `createApp`, Jest + Supertest, ESLint + Prettier. First test-first behaviour: `GET /api/health`. `6d190f4..e71f8ea`
+- [x] **T0.3** Prisma + SQLite: User, Event, Booking schema, migration, test DB setup and reset helper. `6d190f4`
+- [x] **T0.4** Error handling: `AppError` family, error middleware, zod `validate` middleware, 404 for unknown routes. Test-first. `0f26dac` + auth commits of 12 Dec
+- [x] **T0.5** GitHub Actions CI: lint, typecheck, test for the backend (frontend added in T3.1). `6d190f4`
 
 ## M1: Auth
 
-- [ ] **T1.1** Register: validation, unique email (409), bcrypt hash, role USER, returns user + token, never returns passwordHash.
-- [ ] **T1.2** Login: JWT on success, same 401 for unknown email and wrong password.
-- [ ] **T1.3** `requireAuth` and `requireAdmin` middleware: 401 missing/invalid/expired token, 403 wrong role (BR-9).
-- [ ] **T1.4** Seed script: one admin, one user, a handful of upcoming events (plus one past and one sold out, for demo).
+- [x] **T1.1** Register: validation, unique email (409), bcrypt hash, role USER, returns user + token, never returns passwordHash. auth commits of 12 Dec
+- [x] **T1.2** Login: JWT on success, same 401 for unknown email and wrong password. auth commits of 12 Dec
+- [x] **T1.3** `requireAuth` and `requireAdmin` middleware: 401 missing/invalid/expired token, 403 wrong role (BR-9). auth commits of 12 Dec
+- [x] **T1.4** Seed script: one admin, one user, a handful of upcoming events (plus one past and one sold out, for demo). auth commits of 12 Dec
 
 ## M2: Events and bookings (backend)
 
@@ -75,3 +75,7 @@ Rough plan: M0 to M2 on Saturday, M3 to M5 on Sunday.
 - Prisma pinned to v6: v7 needs a driver adapter and extra config, which adds setup for no benefit here.
 - Tests run with `maxWorkers: 1` because all test files share one SQLite file.
 - Open for T2.5: Booking -> Event has no cascade. Deleting an event that has only cancelled bookings will hit the foreign key; decide between cascading the delete and blocking it.
+- Commit cadence (human decision, 11 Dec): at most 3 to 4 commits a day. Work is still done test-first, but RED and GREEN are committed per module (all of a module's tests, then its code), not per behaviour. Reviewer fixes are folded into the GREEN commit.
+- Reviews run per commit-sized chunk (T0.4 + M1 together), on the working tree before committing.
+- Error codes added beyond the PRD list: `PAYLOAD_TOO_LARGE` (413), `UNSUPPORTED_MEDIA_TYPE` (415), `INTERNAL_ERROR` (500).
+- README (T5.1) must say: copy `backend/.env.example` to `backend/.env` before `npm run dev`; Node 20.6 or later; demo logins from the seed.
