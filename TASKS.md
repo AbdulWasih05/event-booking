@@ -1,0 +1,77 @@
+# Tasks
+
+Status: `[ ]` todo, `[~]` in progress, `[x]` done, `[!]` needs human.
+Each task follows the TDD loop in CLAUDE.md, then a fresh-reviewer pass. Note the commit range when done.
+**Deadline: Sun 13 Dec 2026, 22:00 IST. Aim to finish by 18:00 to leave a buffer.**
+
+Rough plan: M0 to M2 on Saturday, M3 to M5 on Sunday.
+
+## M0: Setup
+
+- [~] **T0.1** Repo init: `.gitignore`, `.editorconfig`, README stub, folder layout, `.env.example`. (chore)
+- [~] **T0.2** Backend scaffold: TS strict, Express `createApp`, Jest + Supertest, ESLint + Prettier. First test-first behaviour: `GET /api/health`.
+- [~] **T0.3** Prisma + SQLite: User, Event, Booking schema, migration, test DB setup and reset helper.
+- [ ] **T0.4** Error handling: `AppError` family, error middleware, zod `validate` middleware, 404 for unknown routes. Test-first.
+- [~] **T0.5** GitHub Actions CI: lint, typecheck, test for the backend (frontend added in T3.1).
+
+## M1: Auth
+
+- [ ] **T1.1** Register: validation, unique email (409), bcrypt hash, role USER, returns user + token, never returns passwordHash.
+- [ ] **T1.2** Login: JWT on success, same 401 for unknown email and wrong password.
+- [ ] **T1.3** `requireAuth` and `requireAdmin` middleware: 401 missing/invalid/expired token, 403 wrong role (BR-9).
+- [ ] **T1.4** Seed script: one admin, one user, a handful of upcoming events (plus one past and one sold out, for demo).
+
+## M2: Events and bookings (backend)
+
+- [ ] **T2.1** Create event: admin only, validation (BR-11), unique code (BR-1).
+- [ ] **T2.2** List upcoming events, sorted (BR-12).
+- [ ] **T2.3** Search: each filter on its own, then combined; invalid params give 400.
+- [ ] **T2.4** Update event: partial, code uniqueness on update (BR-1), seats not editable (BR-14), 404.
+- [ ] **T2.5** Delete event: 204, blocked with confirmed bookings (BR-13), 404.
+- [ ] **T2.6** Add seats (BR-10), admin only.
+- [ ] **T2.7** Book tickets: BR-2, BR-3, BR-4, BR-5, price snapshot, atomic decrement. Include a test firing concurrent bookings for the last seats.
+- [ ] **T2.8** My bookings: own bookings only, newest first, event summary included.
+- [ ] **T2.9** Cancel booking: BR-6, BR-7, BR-8, seats returned in one transaction.
+- [ ] **T2.10** Milestone audit (fresh reviewer, audit mode) and fixes. Save the coverage report. **Human checkpoint.**
+
+## M3: Frontend foundation
+
+- [ ] **T3.1** Vite + React + TS + Tailwind, Vitest + RTL, ESLint. Typed API client, error mapping. Add frontend to CI.
+- [ ] **T3.2** AuthContext, ProtectedRoute, AdminRoute, app shell with nav. Test-first on the route guards.
+- [ ] **T3.3** Login and Register pages with validation and server errors.
+
+## M4: Frontend features
+
+- [ ] **T4.1** Events page: cards, search and filter panel, loading/empty/error states.
+- [ ] **T4.2** Book flow: BookButton disabled rules (sold out, started) and BookingDialog quantity validation, tested.
+- [ ] **T4.3** My Bookings: list, status badges, Cancel only when allowed, tested.
+- [ ] **T4.4** Admin: events table, create/edit form, delete with confirm, add seats.
+- [ ] **T4.5** Polish pass: responsive at 360px, 768px and 1280px, focus states, toasts, consistent spacing.
+- [ ] **T4.6** Milestone audit (fresh reviewer, audit mode) and fixes. **Human checkpoint.**
+
+## M5: Docs and submission
+
+- [ ] **T5.1** README: overview, architecture sketch, setup (backend and frontend), env vars, decisions summary, next steps, **My AI Usage** (tools, how used, reflection).
+- [ ] **T5.2** Test report: run both suites with coverage, save the output under `docs/test-report/`, link from the README.
+- [ ] **T5.3** Screenshots of every page (desktop and one mobile) in `docs/screenshots/`, embedded in the README.
+- [ ] **T5.4** Optional: deploy (frontend on Vercel, backend on a host with a persistent disk) and add the live link. Skip if short on time.
+- [ ] **T5.5** **Human:** export all AI sessions into `prompts/` unedited (see CLAUDE.md). Redact only credentials, personal info and local paths.
+- [ ] **T5.6** Final check by a fresh reviewer against the deliverables list below, then submit the public repo link (or `git bundle create <full-name>.bundle --all` and `git bundle verify`).
+
+## Deliverables checklist (T5.6)
+
+- [ ] First commit dated after the assessment was received
+- [ ] Red, green, refactor pattern visible in `git log --oneline`
+- [ ] Every AI-assisted commit has the co-author trailer
+- [ ] Every BR-x has a named test
+- [ ] README has setup, screenshots, test report and "My AI Usage"
+- [ ] `prompts/` holds every session, unedited
+- [ ] No secrets or `.env` committed
+- [ ] Fresh clone: setup steps work exactly as written
+
+## Notes and needs-human
+
+- Local Node is 22; CI pins Node 20 as per the stack.
+- Prisma pinned to v6: v7 needs a driver adapter and extra config, which adds setup for no benefit here.
+- Tests run with `maxWorkers: 1` because all test files share one SQLite file.
+- Open for T2.5: Booking -> Event has no cascade. Deleting an event that has only cancelled bookings will hit the foreign key; decide between cascading the delete and blocking it.
