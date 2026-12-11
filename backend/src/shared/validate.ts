@@ -1,18 +1,12 @@
-import type { RequestHandler } from 'express';
+import type { RequestHandler, Response } from 'express';
 import type { ZodType } from 'zod';
-import { ValidationError } from '../errors';
+import { invalidFields, type ValidationDetail } from '../errors';
 
 const REQUEST_PARTS = ['params', 'query', 'body'] as const;
 
 type RequestPart = (typeof REQUEST_PARTS)[number];
 
 export type RequestSchemas = Partial<Record<RequestPart, ZodType>>;
-
-export interface ValidationDetail {
-  /** Where the problem is, for example `body.tickets` or `query.from`. */
-  path: string;
-  message: string;
-}
 
 /**
  * Checks the given parts of the request against their zod schemas.
@@ -40,10 +34,18 @@ export function validate(schemas: RequestSchemas): RequestHandler {
     }
 
     if (details.length > 0) {
-      throw new ValidationError('Request validation failed', details);
+      throw invalidFields(details);
     }
 
     res.locals.validated = validated;
     next();
   };
+}
+
+/**
+ * The values `validate` parsed for this request. The caller names the parts its route validates:
+ * `const { params, body } = validated<{ params: IdParams; body: AddSeatsInput }>(res)`.
+ */
+export function validated<T extends Partial<Record<RequestPart, unknown>>>(res: Response): T {
+  return res.locals.validated as T;
 }

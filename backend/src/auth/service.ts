@@ -1,12 +1,12 @@
-import { Prisma, type PrismaClient, type User } from '@prisma/client';
+import type { PrismaClient, User } from '@prisma/client';
 import bcrypt from 'bcrypt';
 import { ConflictError, UnauthorizedError } from '../errors';
 import type { Clock } from '../shared/clock';
+import { isPrismaError, PRISMA_ERROR } from '../shared/prismaErrors';
 import type { LoginInput, RegisterInput, Role } from './schemas';
 import { signToken } from './tokens';
 
 const BCRYPT_COST = 10;
-const UNIQUE_CONSTRAINT_VIOLATION = 'P2002';
 // Compared against when the email is unknown. Hashed once at load, at the real cost, so the
 // comparison takes as long as one against a stored hash. The value hashed is never a usable password:
 // the user is still null, so login fails whatever the comparison returns.
@@ -39,13 +39,6 @@ function toPublicUser({ id, name, email, role, createdAt }: User): PublicUser {
   return { id, name, email, role: role as Role, createdAt };
 }
 
-function isUniqueViolation(error: unknown): boolean {
-  return (
-    error instanceof Prisma.PrismaClientKnownRequestError &&
-    error.code === UNIQUE_CONSTRAINT_VIOLATION
-  );
-}
-
 export function createAuthService({ prisma, clock, jwtSecret }: AuthDeps) {
   function toAuthResult(user: User): AuthResult {
     const publicUser = toPublicUser(user);
@@ -67,7 +60,7 @@ export function createAuthService({ prisma, clock, jwtSecret }: AuthDeps) {
       return toAuthResult(user);
     } catch (error) {
       // Rely on the unique index instead of checking first: two simultaneous sign-ups cannot both win.
-      if (isUniqueViolation(error)) {
+      if (isPrismaError(error, PRISMA_ERROR.uniqueConstraint)) {
         throw new ConflictError('EMAIL_TAKEN', 'An account with this email already exists');
       }
       throw error;

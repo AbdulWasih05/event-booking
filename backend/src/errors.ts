@@ -19,6 +19,22 @@ export class ValidationError extends AppError {
   }
 }
 
+export interface ValidationDetail {
+  /** Where the problem is, for example `body.tickets` or `query.from`. */
+  path: string;
+  message: string;
+}
+
+/** The one 400 every validation failure becomes, from the zod schemas and from the services alike. */
+export function invalidFields(details: ValidationDetail[]): ValidationError {
+  return new ValidationError('Request validation failed', details);
+}
+
+/** For a single field, as in the rules the schemas cannot check alone (they need the clock or the stored row). */
+export function invalidField(path: string, message: string): ValidationError {
+  return invalidFields([{ path, message }]);
+}
+
 export class UnauthorizedError extends AppError {
   /** `code` is overridable because login failures report INVALID_CREDENTIALS. */
   constructor(message: string, code = 'UNAUTHORIZED') {

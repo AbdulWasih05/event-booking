@@ -23,16 +23,16 @@ Rough plan: M0 to M2 on Saturday, M3 to M5 on Sunday.
 
 ## M2: Events and bookings (backend)
 
-- [ ] **T2.1** Create event: admin only, validation (BR-11), unique code (BR-1).
-- [ ] **T2.2** List upcoming events, sorted (BR-12).
-- [ ] **T2.3** Search: each filter on its own, then combined; invalid params give 400.
-- [ ] **T2.4** Update event: partial, code uniqueness on update (BR-1), seats not editable (BR-14), 404.
-- [ ] **T2.5** Delete event: 204, blocked with confirmed bookings (BR-13), 404.
-- [ ] **T2.6** Add seats (BR-10), admin only.
-- [ ] **T2.7** Book tickets: BR-2, BR-3, BR-4, BR-5, price snapshot, atomic decrement. Include a test firing concurrent bookings for the last seats.
-- [ ] **T2.8** My bookings: own bookings only, newest first, event summary included.
-- [ ] **T2.9** Cancel booking: BR-6, BR-7, BR-8, seats returned in one transaction.
-- [ ] **T2.10** Milestone audit (fresh reviewer, audit mode) and fixes. Save the coverage report. **Human checkpoint.**
+- [x] **T2.1** Create event: admin only, validation (BR-11), unique code (BR-1). events commits of 12 Dec
+- [x] **T2.2** List upcoming events, sorted (BR-12). events commits of 12 Dec
+- [x] **T2.3** Search: each filter on its own, then combined; invalid params give 400. events commits of 12 Dec
+- [x] **T2.4** Update event: partial, code uniqueness on update (BR-1), seats not editable (BR-14), 404. events commits of 12 Dec
+- [x] **T2.5** Delete event: 204, blocked with confirmed bookings (BR-13), 404. events commits of 12 Dec
+- [x] **T2.6** Add seats (BR-10), admin only. events commits of 12 Dec
+- [x] **T2.7** Book tickets: BR-2, BR-3, BR-4, BR-5, price snapshot, atomic decrement. Include a test firing concurrent bookings for the last seats. events commits of 12 Dec
+- [x] **T2.8** My bookings: own bookings only, newest first, event summary included. events commits of 12 Dec
+- [x] **T2.9** Cancel booking: BR-6, BR-7, BR-8, seats returned in one transaction. events commits of 12 Dec
+- [x] **T2.10** Milestone audit (fresh reviewer, audit mode) and fixes. Save the coverage report. **Human checkpoint.**
 
 ## M3: Frontend foundation
 
@@ -74,8 +74,10 @@ Rough plan: M0 to M2 on Saturday, M3 to M5 on Sunday.
 - Local Node is 22; CI pins Node 20 as per the stack.
 - Prisma pinned to v6: v7 needs a driver adapter and extra config, which adds setup for no benefit here.
 - Tests run with `maxWorkers: 1` because all test files share one SQLite file.
-- Open for T2.5: Booking -> Event has no cascade. Deleting an event that has only cancelled bookings will hit the foreign key; decide between cascading the delete and blocking it.
+- T2.5 decision: deleting an event also deletes its cancelled bookings in the same transaction; confirmed bookings block the delete through the foreign key (BR-13). The PRD decisions table does not record this yet: human to confirm.
 - Commit cadence (human decision, 11 Dec): at most 3 to 4 commits a day. Work is still done test-first, but RED and GREEN are committed per module (all of a module's tests, then its code), not per behaviour. Reviewer fixes are folded into the GREEN commit.
 - Reviews run per commit-sized chunk (T0.4 + M1 together), on the working tree before committing.
 - Error codes added beyond the PRD list: `PAYLOAD_TOO_LARGE` (413), `UNSUPPORTED_MEDIA_TYPE` (415), `INTERNAL_ERROR` (500).
 - README (T5.1) must say: copy `backend/.env.example` to `backend/.env` before `npm run dev`; Node 20.6 or later; demo logins from the seed.
+- T2.10 audit (12 Dec): no blockers. Fixed before committing: single SQLite connection enforced in code (`shared/prisma.ts`), literal and non-ASCII-safe name/venue search, 401 for a token whose user no longer exists, shared id schema and validation helper, about 22 redundant test rows removed. Backend: 273 tests, 98% line coverage.
+- README next steps (T5.1): roles in a token are trusted for 24h with no DB lookup; cancelling can lift seatsAvailable above the 1,000,000 input cap; no `start` script for a production build; one SQLite connection limits write throughput.

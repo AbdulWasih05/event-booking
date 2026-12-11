@@ -1,11 +1,13 @@
-import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcrypt';
+import { loadConfig } from '../src/config';
+import { createPrismaClient } from '../src/shared/prisma';
 
 // Demo data for local runs and screenshots. Safe to run again: users and events are upserted by their
 // unique keys. For an event that already exists only startsAt is refreshed (recomputed from "now", so
 // the upcoming events stay upcoming); its seats, price and other fields are kept as they are.
 
-const prisma = new PrismaClient();
+// Importing the Prisma client has already loaded `.env`, so the config is complete here.
+const prisma = createPrismaClient(loadConfig().databaseUrl);
 
 const BCRYPT_COST = 10;
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
