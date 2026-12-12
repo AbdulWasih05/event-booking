@@ -36,24 +36,24 @@ Rough plan: M0 to M2 on Saturday, M3 to M5 on Sunday.
 
 ## M3: Frontend foundation
 
-- [ ] **T3.1** Vite + React + TS + Tailwind, Vitest + RTL, ESLint. Typed API client, error mapping. Add frontend to CI.
-- [ ] **T3.2** AuthContext, ProtectedRoute, AdminRoute, app shell with nav. Test-first on the route guards.
-- [ ] **T3.3** Login and Register pages with validation and server errors.
+- [x] **T3.1** Vite + React + TS + Tailwind, Vitest + RTL, ESLint. Typed API client, error mapping. Add frontend to CI.
+- [x] **T3.2** AuthContext, ProtectedRoute, AdminRoute, app shell with nav. Test-first on the route guards.
+- [x] **T3.3** Login and Register pages with validation and server errors.
 
 ## M4: Frontend features
 
-- [ ] **T4.1** Events page: cards, search and filter panel, loading/empty/error states.
-- [ ] **T4.2** Book flow: BookButton disabled rules (sold out, started) and BookingDialog quantity validation, tested.
-- [ ] **T4.3** My Bookings: list, status badges, Cancel only when allowed, tested.
-- [ ] **T4.4** Admin: events table, create/edit form, delete with confirm, add seats.
-- [ ] **T4.5** Polish pass: responsive at 360px, 768px and 1280px, focus states, toasts, consistent spacing.
-- [ ] **T4.6** Milestone audit (fresh reviewer, audit mode) and fixes. **Human checkpoint.**
+- [x] **T4.1** Events page: cards, search and filter panel, loading/empty/error states.
+- [x] **T4.2** Book flow: BookButton disabled rules (sold out, started) and BookingDialog quantity validation, tested.
+- [x] **T4.3** My Bookings: list, status badges, Cancel only when allowed, tested.
+- [x] **T4.4** Admin: events table, create/edit form, delete with confirm, add seats.
+- [x] **T4.5** Polish pass: responsive at 360px, 768px and 1280px, focus states, toasts, consistent spacing.
+- [x] **T4.6** Milestone audit (fresh reviewer, audit mode) and fixes. **Human checkpoint.**
 
 ## M5: Docs and submission
 
-- [ ] **T5.1** README: overview, architecture sketch, setup (backend and frontend), env vars, decisions summary, next steps, **My AI Usage** (tools, how used, reflection).
-- [ ] **T5.2** Test report: run both suites with coverage, save the output under `docs/test-report/`, link from the README.
-- [ ] **T5.3** Screenshots of every page (desktop and one mobile) in `docs/screenshots/`, embedded in the README.
+- [x] **T5.1** README: overview, architecture sketch, setup (backend and frontend), env vars, decisions summary, next steps, **My AI Usage** (tools, how used, reflection).
+- [x] **T5.2** Test report: run both suites with coverage, save the output under `docs/test-report/`, link from the README.
+- [x] **T5.3** Screenshots of every page (desktop and one mobile) in `docs/screenshots/`, embedded in the README.
 - [ ] **T5.4** Optional: deploy (frontend on Vercel, backend on a host with a persistent disk) and add the live link. Skip if short on time.
 - [ ] **T5.5** **Human:** export all AI sessions into `prompts/` unedited (see CLAUDE.md). Redact only credentials, personal info and local paths.
 - [ ] **T5.6** Final check by a fresh reviewer against the deliverables list below, then submit the public repo link (or `git bundle create <full-name>.bundle --all` and `git bundle verify`).
@@ -81,3 +81,8 @@ Rough plan: M0 to M2 on Saturday, M3 to M5 on Sunday.
 - README (T5.1) must say: copy `backend/.env.example` to `backend/.env` before `npm run dev`; Node 20.6 or later; demo logins from the seed.
 - T2.10 audit (12 Dec): no blockers. Fixed before committing: single SQLite connection enforced in code (`shared/prisma.ts`), literal and non-ASCII-safe name/venue search, 401 for a token whose user no longer exists, shared id schema and validation helper, about 22 redundant test rows removed. Backend: 273 tests, 98% line coverage.
 - README next steps (T5.1): roles in a token are trusted for 24h with no DB lookup; cancelling can lift seatsAvailable above the 1,000,000 input cap; no `start` script for a production build; one SQLite connection limits write throughput.
+- T4.6 audit (12 Dec): no blockers. Fixed before committing: a 401 after logging out in another tab, Cancel staying visible after an event starts, the booking dialog closing mid-request, untested refreshes and redirects, duplicated form and alert code, admin actions off-screen on a phone. Frontend: 268 tests in 27 files.
+- Frontend commits (12 Dec): `test(frontend)` holds the scaffold, CI job and every test; at that commit the tests fail on missing modules. The code, README, test report and screenshots are left uncommitted for the human's own changes and final commit.
+- T5.1 README is a draft with two `TODO(author)` placeholders (planning chat link, personal reflection). Update its commit-history paragraph and commit count after the final commit. `prompts/` is still empty (T5.5).
+- Backend Jest timeout raised to 15 s after timeouts in the DB reset hook on a loaded machine.
+- Seeded events all start at the time of day the seed was run (11:48 pm in the screenshots).
