@@ -17,5 +17,8 @@ export default defineConfig({
     css: false,
     mockReset: true,
     unstubGlobals: true,
+    // Form tests that type through every field take 2 to 5 s on a busy machine or a small CI runner,
+    // so the 5 s default fails them for being slow, not for being wrong.
+    testTimeout: 20_000,
   },
 });
