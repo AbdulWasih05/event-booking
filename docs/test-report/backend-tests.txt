@@ -1,0 +1,353 @@
+PASS tests/events.search.test.ts (19.787 s)
+  GET /api/events/search
+    √ rejects a request without a token with 401 UNAUTHORIZED (849 ms)
+    √ [BR-12] returns every upcoming event, soonest first, when no filter is given (395 ms)
+    √ returns whole events, in the same shape as the list (419 ms)
+    √ [BR-12] leaves out an event that has started even when it matches the filters (367 ms)
+    √ returns an empty list when nothing matches (333 ms)
+    single filters
+      √ name: matches part of the name, ignoring case (394 ms)
+      √ venue: matches part of the venue, ignoring case (340 ms)
+      √ name: treats % as a literal character, not a wildcard (472 ms)
+      √ name: treats _ as a literal character, not a wildcard (589 ms)
+      √ venue: treats % and _ as literal characters (617 ms)
+      √ name: ignores case for non-ASCII letters too (366 ms)
+      √ venue: ignores case for non-ASCII letters too (374 ms)
+      √ category: matches the category exactly (397 ms)
+      √ from: keeps events starting at or after that instant (415 ms)
+      √ to: keeps events starting at or before that instant (457 ms)
+      √ from: a date without a time starts at the beginning of that UTC day (376 ms)
+      √ to: a date without a time covers that whole UTC day (323 ms)
+      √ from and to on the same day return that day’s events (469 ms)
+      √ minPriceInPaise: keeps events costing that much or more (749 ms)
+      √ maxPriceInPaise: keeps events costing that much or less (613 ms)
+    combined filters
+      √ combines the filters with AND (588 ms)
+      √ applies a date range and a price range together (538 ms)
+      √ applies all seven filters at once (279 ms)
+      √ returns nothing when one of the filters excludes an otherwise matching event (174 ms)
+    invalid parameters
+      √ rejects category="comedy" with 400 VALIDATION_ERROR (150 ms)
+      √ rejects from="tomorrow" with 400 VALIDATION_ERROR (167 ms)
+      √ rejects from="2027-02-30" with 400 VALIDATION_ERROR (190 ms)
+      √ rejects to="2027-03-01T10:00:00" with 400 VALIDATION_ERROR (139 ms)
+      √ rejects minPriceInPaise="10.5" with 400 VALIDATION_ERROR (109 ms)
+      √ rejects minPriceInPaise="-1" with 400 VALIDATION_ERROR (109 ms)
+      √ rejects maxPriceInPaise="1e3" with 400 VALIDATION_ERROR (110 ms)
+      √ rejects maxPriceInPaise="" with 400 VALIDATION_ERROR (106 ms)
+      √ rejects maxPriceInPaise="99999999999" with 400 VALIDATION_ERROR (110 ms)
+      √ rejects name="" with 400 VALIDATION_ERROR (106 ms)
+      √ rejects venue="   " with 400 VALIDATION_ERROR (117 ms)
+      √ rejects an unknown query parameter (119 ms)
+      √ rejects a parameter given twice (110 ms)
+      √ rejects a from that is after to (113 ms)
+      √ rejects a minPriceInPaise above maxPriceInPaise (116 ms)
+      √ accepts equal bounds (114 ms)
+
+PASS tests/bookings.book.test.ts
+  POST /api/events/:id/book
+    √ [BR-5] stores a confirmed booking with the price snapshot and responds 201 with it (217 ms)
+    √ takes the booked tickets off the seats available, stamping the event from the clock (119 ms)
+    √ [BR-5] keeps the stored total when an admin changes the ticket price afterwards (187 ms)
+    √ lets an ADMIN book too (129 ms)
+    √ [BR-2] rejects zero as tickets, leaving seats unchanged and nothing booked (102 ms)
+    √ [BR-2] rejects a negative number as tickets, leaving seats unchanged and nothing booked (80 ms)
+    √ [BR-2] rejects a fraction as tickets, leaving seats unchanged and nothing booked (88 ms)
+    √ [BR-2] rejects a numeric string as tickets, leaving seats unchanged and nothing booked (99 ms)
+    √ [BR-2] rejects a number too large to store as tickets, leaving seats unchanged and nothing booked (91 ms)
+    √ [BR-2] rejects nothing as tickets, leaving seats unchanged and nothing booked (84 ms)
+    √ rejects an unknown field, leaving seats unchanged and nothing booked (116 ms)
+    √ [BR-3] rejects a booking when tickets exceed seats available, leaving seats unchanged (113 ms)
+    √ [BR-3] books exactly the remaining seats, leaving none (114 ms)
+    √ [BR-4] rejects a booking at the very moment the event starts, leaving seats unchanged (101 ms)
+    √ [BR-4] accepts a booking one millisecond before the event starts (98 ms)
+    √ [BR-4] answers EVENT_ALREADY_STARTED, not INSUFFICIENT_SEATS, for an event that has started and is sold out (114 ms)
+    √ rejects a valid token whose user no longer exists with 401 UNAUTHORIZED, leaving seats unchanged (198 ms)
+    √ rejects a total too large to store with 400 VALIDATION_ERROR, not a server error (123 ms)
+    √ responds 404 NOT_FOUND for an id no event has (104 ms)
+    √ rejects an id that is not a uuid with 400 VALIDATION_ERROR (87 ms)
+    √ rejects a request without a token with 401 UNAUTHORIZED (91 ms)
+
+PASS tests/bookings.cancel.test.ts
+  POST /api/bookings/:id/cancel
+    √ [BR-8] marks the booking cancelled at the current time and returns its tickets to the event (147 ms)
+    √ [BR-8] rejects a second cancel with 409 BOOKING_ALREADY_CANCELLED and does not return the seats twice (155 ms)
+    √ [BR-8] lets only one of two simultaneous cancels through, returning the seats once (148 ms)
+    √ frees the seats for someone else to book (268 ms)
+    √ [BR-6] rejects another user with 403 FORBIDDEN and changes nothing (143 ms)
+    √ [BR-6] rejects an ADMIN with 403 FORBIDDEN and changes nothing (136 ms)
+    √ [BR-6] answers 403, not 409, when someone else tries an already cancelled booking (180 ms)
+    √ [BR-7] rejects a cancel at the very moment the event starts and changes nothing (121 ms)
+    √ [BR-7] accepts a cancel one millisecond before the event starts (124 ms)
+    √ responds 404 NOT_FOUND for an id no booking has (107 ms)
+    √ rejects an id that is not a uuid with 400 VALIDATION_ERROR (106 ms)
+    √ rejects a request without a token with 401 UNAUTHORIZED and changes nothing (106 ms)
+
+PASS tests/events.delete.test.ts
+  DELETE /api/events/:id
+    √ deletes the event and responds 204 with no body (132 ms)
+    √ rejects a request without a token with 401 UNAUTHORIZED (77 ms)
+    √ [BR-9] rejects a USER token with 403 FORBIDDEN and keeps the event (74 ms)
+    √ responds 404 NOT_FOUND for an id no event has (127 ms)
+    √ responds 404 NOT_FOUND when the event was already deleted (94 ms)
+    √ rejects an id that is not a uuid with 400 VALIDATION_ERROR (66 ms)
+    √ [BR-13] refuses to delete an event with a confirmed booking: 409 EVENT_HAS_BOOKINGS (106 ms)
+    √ [BR-13] keeps every booking when a confirmed one blocks the delete, cancelled ones included (149 ms)
+    √ [BR-13] deletes an event whose bookings are all cancelled, and those bookings with it (172 ms)
+    √ leaves the bookings of other events alone (146 ms)
+
+PASS tests/events.create.test.ts
+  POST /api/events
+    √ creates the event and responds 201 with it (139 ms)
+    √ rejects a request without a token with 401 UNAUTHORIZED (68 ms)
+    √ [BR-9] rejects a USER token with 403 FORBIDDEN and creates nothing (93 ms)
+    eventCode
+      √ uppercases the code before validating and storing it (87 ms)
+      √ accepts a code at the length limits: ABC (98 ms)
+      √ accepts a code at the length limits: AAAAAAAAAAAAAAAAAAAA (92 ms)
+      √ [BR-11] rejects a code shorter than 3 characters (79 ms)
+      √ [BR-11] rejects a code longer than 20 characters (96 ms)
+      √ [BR-11] rejects a code with an underscore (92 ms)
+      √ [BR-11] rejects a code that is not a string (110 ms)
+      √ [BR-1] rejects a code another event already has with 409 EVENT_CODE_TAKEN (467 ms)
+      √ [BR-1] rejects a code that differs from an existing one only in case (143 ms)
+
+PASS tests/auth.register.test.ts
+  POST /api/auth/register
+    √ creates the user and responds 201 with the user and a token (241 ms)
+    √ stores a bcrypt hash of the password, never the password itself (322 ms)
+    √ never returns the password or its hash (184 ms)
+    √ returns a token carrying the new user id and role, valid for 24 hours (188 ms)
+    √ stores and returns the email lowercased and trimmed (183 ms)
+    √ rejects an email that is already registered with 409 EMAIL_TAKEN (373 ms)
+    √ rejects the same email in a different case with 409 EMAIL_TAKEN (324 ms)
+    √ rejects a role field as unknown, so nobody can register as ADMIN (30 ms)
+    √ rejects a password shorter than 8 characters (17 ms)
+    √ accepts a password of exactly 8 characters (181 ms)
+    √ rejects a password longer than 72 bytes even when it is under 72 characters (36 ms)
+    √ accepts a password of exactly 72 bytes (178 ms)
+    √ rejects a single-byte password of 73 characters (37 ms)
+    √ rejects a name longer than 100 characters (30 ms)
+    √ accepts a name of exactly 100 characters (200 ms)
+    √ rejects an email that is not an email address (31 ms)
+    √ rejects a blank name (16 ms)
+    √ reports every missing field when the body is empty (18 ms)
+    √ rejects a non-string password without creating a user (20 ms)
+
+PASS tests/auth.login.test.ts
+  POST /api/auth/login
+    √ responds 200 with the user and a token for the right email and password (65 ms)
+    √ never returns the password hash (58 ms)
+    √ returns a token signed with the configured secret, carrying user id and role, valid for 24 hours (66 ms)
+    √ puts the ADMIN role in the token of an admin (79 ms)
+    √ matches the email whatever its case (57 ms)
+    √ rejects a wrong password with 401 INVALID_CREDENTIALS and no token (71 ms)
+    √ rejects an unknown email with 401 INVALID_CREDENTIALS and no token (181 ms)
+    √ gives an identical response for an unknown email and a wrong password (200 ms)
+    √ rejects a missing password with 400 VALIDATION_ERROR (52 ms)
+    √ rejects a missing email with 400 VALIDATION_ERROR (31 ms)
+    √ rejects unknown fields (37 ms)
+
+PASS tests/auth.middleware.test.ts
+  requireAuth
+    √ lets a valid token through and exposes the user id and role (60 ms)
+    √ accepts the token issued by login (81 ms)
+    √ rejects a request with no Authorization header with 401 UNAUTHORIZED (31 ms)
+    √ rejects a header that is not a Bearer token (63 ms)
+    √ rejects a token that is not a JWT (28 ms)
+    √ rejects a token signed with a different secret (36 ms)
+    √ rejects a token whose payload was changed after signing (54 ms)
+    √ rejects an unsigned token (alg none) (49 ms)
+    √ accepts a token just before its 24 hours are up (47 ms)
+    √ rejects an expired token (47 ms)
+    √ rejects a correctly signed token that lacks a user id or a known role (42 ms)
+    √ does not run the route handler when the token is rejected (28 ms)
+  requireAdmin
+    √ [BR-9] rejects a USER token on an admin-only route with 403 FORBIDDEN (60 ms)
+    √ [BR-9] lets an ADMIN token through (111 ms)
+    √ answers 401, not 403, when there is no token at all (32 ms)
+
+PASS tests/bookings.me.test.ts
+  GET /api/bookings/me
+    √ returns the booking with a summary of its event (63 ms)
+    √ returns only the caller's bookings, never another user's (140 ms)
+    √ lists the newest booking first, confirmed and cancelled alike (120 ms)
+    √ still lists a booking whose event has already taken place (91 ms)
+    √ returns an empty array when the caller has no bookings (67 ms)
+    √ rejects a request without a token with 401 UNAUTHORIZED (36 ms)
+
+PASS tests/events.update.test.ts
+  PUT /api/events/:id
+    √ changes only the fields in the body and responds 200 with the event (88 ms)
+    √ updates eventCode on its own (96 ms)
+    √ updates name on its own (84 ms)
+    √ updates venue on its own (73 ms)
+    √ updates category on its own (79 ms)
+    √ updates startsAt on its own (106 ms)
+    √ updates ticketPriceInPaise on its own (96 ms)
+    √ updates several fields at once (100 ms)
+    √ uppercases a new eventCode (97 ms)
+    √ updates other fields of an event that has already started (143 ms)
+    √ rejects a request without a token with 401 UNAUTHORIZED (100 ms)
+    √ [BR-9] rejects a USER token with 403 FORBIDDEN and changes nothing (100 ms)
+    √ responds 404 NOT_FOUND for an id no event has (123 ms)
+    √ rejects an id that is not a uuid with 400 VALIDATION_ERROR (80 ms)
+    event code uniqueness
+      √ [BR-1] rejects changing the code to one another event has with 409 EVENT_CODE_TAKEN (116 ms)
+      √ [BR-1] rejects a code that differs from another event’s only in case (99 ms)
+      √ [BR-1] lets an event keep its own code (108 ms)
+    seats
+      √ [BR-14] rejects seatsAvailable in the body with 400 and leaves the seats unchanged (103 ms)
+      √ [BR-14] applies none of the other changes when seatsAvailable is sent with them (131 ms)
+    field validation
+      √ [BR-11] rejects eventCode = "AB" and changes nothing (85 ms)
+      √ [BR-11] rejects name = "   " and changes nothing (86 ms)
+      √ [BR-11] rejects venue = "" and changes nothing (81 ms)
+      √ [BR-11] rejects category = "comedy" and changes nothing (81 ms)
+      √ [BR-11] rejects startsAt = "next friday" and changes nothing (78 ms)
+      √ [BR-11] rejects ticketPriceInPaise = -1 and changes nothing (82 ms)
+      √ [BR-11] rejects a new startsAt that is not in the future (85 ms)
+      √ rejects an unknown field (80 ms)
+      √ rejects id in the body (81 ms)
+      √ rejects an empty body with 400 VALIDATION_ERROR (83 ms)
+
+PASS tests/events.list.test.ts
+  GET /api/events
+    √ returns the upcoming events to a logged-in user (97 ms)
+    √ returns an empty list when there are no events (63 ms)
+    √ rejects a request without a token with 401 UNAUTHORIZED (58 ms)
+    √ [BR-12] leaves out events that have already started (96 ms)
+    √ [BR-12] leaves out an event starting exactly now, and keeps one starting a millisecond later (94 ms)
+    √ [BR-12] sorts by startsAt, soonest first, whatever the insertion order (108 ms)
+    √ [BR-12] takes "now" from the injected clock: an event drops off once it starts (96 ms)
+    √ still lists an upcoming event that is sold out (75 ms)
+
+PASS tests/events.create.validation.test.ts
+  POST /api/events, validation
+    field validation
+      √ [BR-11] rejects a body without eventCode (119 ms)
+      √ [BR-11] rejects a body without name (120 ms)
+      √ [BR-11] rejects a body without venue (88 ms)
+      √ [BR-11] rejects a body without category (79 ms)
+      √ [BR-11] rejects a body without startsAt (51 ms)
+      √ [BR-11] rejects a body without ticketPriceInPaise (46 ms)
+      √ [BR-11] rejects a body without seatsAvailable (50 ms)
+      √ [BR-11] rejects a category that is not in the list (54 ms)
+      √ [BR-11] accepts a category from the list other than the default one (69 ms)
+      √ [BR-11] rejects a blank name (69 ms)
+      √ [BR-11] rejects a blank venue (55 ms)
+      √ [BR-11] rejects a name longer than 200 characters (48 ms)
+      √ [BR-11] rejects a venue longer than 200 characters (44 ms)
+      √ trims the name and venue (58 ms)
+      √ [BR-11] rejects a price too large for the database column with 400, not a 500 (60 ms)
+      √ [BR-11] rejects more than 1,000,000 seats (84 ms)
+      √ rejects an unknown field (61 ms)
+      ticketPriceInPaise
+        √ [BR-11] rejects a negative number (59 ms)
+        √ [BR-11] rejects a fraction (51 ms)
+        √ [BR-11] rejects a numeric string (51 ms)
+        √ [BR-11] accepts zero (59 ms)
+      seatsAvailable
+        √ [BR-11] rejects a negative number (62 ms)
+        √ [BR-11] rejects a fraction (47 ms)
+        √ [BR-11] rejects a numeric string (45 ms)
+        √ [BR-11] accepts zero (61 ms)
+    startsAt
+      √ [BR-11] rejects text that is not a date (44 ms)
+      √ [BR-11] rejects an impossible date (47 ms)
+      √ [BR-11] rejects a date without a time (43 ms)
+      √ [BR-11] rejects a date-time without a timezone (34 ms)
+      √ [BR-11] rejects a startsAt in the past (37 ms)
+      √ [BR-11] rejects a startsAt equal to now: it must be strictly in the future (37 ms)
+      √ [BR-11] accepts a startsAt one second from now (46 ms)
+      √ [BR-11] judges the future by the injected clock, not the wall clock (47 ms)
+      √ stores a startsAt given with a UTC offset as the same instant in UTC (227 ms)
+
+PASS tests/bookings.concurrency.test.ts
+  POST /api/events/:id/book, many requests at the same time
+    √ [BR-3] sells the last 3 seats to exactly 3 of 10 simultaneous single-ticket requests (279 ms)
+    √ [BR-3] never sells part of a request: 10 seats and 6 simultaneous requests for 4 leave 2 (201 ms)
+
+PASS tests/events.addSeats.test.ts
+  POST /api/events/:id/add-seats
+    √ adds the seats and responds 200 with the event (92 ms)
+    √ adds seats to a sold-out event (88 ms)
+    √ changes only the event it was asked to (94 ms)
+    √ counts every one of several simultaneous additions (173 ms)
+    √ rejects a request without a token with 401 UNAUTHORIZED (77 ms)
+    √ [BR-9] rejects a USER token with 403 FORBIDDEN and adds nothing (99 ms)
+    √ responds 404 NOT_FOUND for an id no event has (76 ms)
+    √ rejects an id that is not a uuid with 400 VALIDATION_ERROR (72 ms)
+    √ [BR-10] accepts one seat, the smallest amount allowed (93 ms)
+    √ [BR-10] rejects zero and leaves the seats unchanged (80 ms)
+    √ [BR-10] rejects a negative number and leaves the seats unchanged (76 ms)
+    √ [BR-10] rejects a fraction and leaves the seats unchanged (87 ms)
+    √ [BR-10] rejects a numeric string and leaves the seats unchanged (89 ms)
+    √ [BR-10] rejects a body without seats (162 ms)
+    √ rejects an unknown field and leaves the seats unchanged (109 ms)
+    √ rejects an addition that would take the event past 1,000,000 seats, leaving them unchanged (85 ms)
+    √ accepts an addition that takes the event to exactly 1,000,000 seats (93 ms)
+
+PASS tests/errors.test.ts
+  unknown routes
+    √ responds 404 NOT_FOUND in the error shape for an unknown route (9 ms)
+  malformed JSON body
+    √ responds 400 VALIDATION_ERROR in the error shape (9 ms)
+  request bodies the JSON parser refuses
+    √ responds 413 PAYLOAD_TOO_LARGE in the error shape for a body over the 100kb limit (6 ms)
+    √ responds 415 UNSUPPORTED_MEDIA_TYPE in the error shape for an unsupported charset (5 ms)
+
+PASS tests/validate.test.ts
+  validate middleware
+    √ passes the parsed body on, including schema transforms (11 ms)
+    √ passes the parsed query on with coerced types (8 ms)
+    √ passes parsed params, query and body on together (6 ms)
+    √ rejects an invalid body with 400 VALIDATION_ERROR and field details (4 ms)
+    √ reports every failing field, not only the first (4 ms)
+    √ rejects unknown body fields when the schema is strict (4 ms)
+    √ rejects a request with no body at all (5 ms)
+    √ rejects an invalid query parameter (4 ms)
+    √ rejects an unknown query parameter when the schema is strict (5 ms)
+    √ rejects an invalid route param (4 ms)
+    √ does not run the route handler when validation fails (4 ms)
+
+PASS tests/health.test.ts
+  GET /api/health
+    √ responds 200 with status ok (10 ms)
+
+PASS tests/errorHandler.test.ts
+  errorHandler with AppError subclasses
+    √ maps ValidationError to 400 VALIDATION_ERROR with details (8 ms)
+    √ leaves details out of the body when none are given (4 ms)
+    √ maps UnauthorizedError to 401 UNAUTHORIZED (3 ms)
+    √ lets UnauthorizedError carry another code such as INVALID_CREDENTIALS (4 ms)
+    √ maps ForbiddenError to 403 FORBIDDEN (4 ms)
+    √ maps NotFoundError to 404 NOT_FOUND (4 ms)
+    √ maps ConflictError to 409 with the code the caller supplies (3 ms)
+    √ makes every subclass an AppError
+    √ maps an error rejected by an async handler (5 ms)
+  errorHandler with unexpected errors
+    √ responds 500 INTERNAL_ERROR without leaking the message or stack (4 ms)
+    √ logs the unexpected error on the server (7 ms)
+    √ treats a thrown non-Error value as an internal error (5 ms)
+
+PASS tests/config.test.ts
+  loadConfig
+    √ reads the JWT secret, database URL and port from the environment (2 ms)
+    √ defaults the port to 3000 (1 ms)
+    √ refuses to start without a JWT secret, naming the variable (4 ms)
+    √ refuses a JWT secret too short to be safe (1 ms)
+    √ refuses to start without a database URL (1 ms)
+    √ refuses a port that is not a number (1 ms)
+
+PASS tests/prisma.test.ts
+  withSingleConnection
+    √ adds connection_limit=1 to a plain URL (1 ms)
+    √ appends with & when the URL already has other parameters (1 ms)
+    √ leaves a URL that already sets connection_limit alone (1 ms)
+
+Test Suites: 20 passed, 20 total
+Tests:       273 passed, 273 total
+Snapshots:   0 total
+Time:        49.23 s, estimated 69 s
+Ran all test suites.

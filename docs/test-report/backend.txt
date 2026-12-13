@@ -1,0 +1,57 @@
+PASS tests/events.search.test.ts (12.164 s)
+PASS tests/events.update.test.ts
+PASS tests/bookings.book.test.ts (10.465 s)
+PASS tests/events.addSeats.test.ts
+PASS tests/events.create.validation.test.ts
+PASS tests/auth.register.test.ts
+PASS tests/bookings.cancel.test.ts (6.718 s)
+PASS tests/auth.login.test.ts
+PASS tests/events.delete.test.ts
+PASS tests/events.list.test.ts
+PASS tests/bookings.me.test.ts
+PASS tests/events.create.test.ts
+PASS tests/auth.middleware.test.ts
+PASS tests/bookings.concurrency.test.ts
+PASS tests/errors.test.ts
+PASS tests/health.test.ts
+PASS tests/validate.test.ts
+PASS tests/errorHandler.test.ts
+PASS tests/config.test.ts
+PASS tests/prisma.test.ts
+------------------|---------|----------|---------|---------|-------------------
+File              | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+------------------|---------|----------|---------|---------|-------------------
+All files         |   98.13 |    92.66 |     100 |   98.59 |                   
+ src              |   95.29 |    86.84 |     100 |   96.15 |                   
+  app.ts          |     100 |      100 |     100 |     100 |                   
+  config.ts       |     100 |    66.66 |     100 |     100 | 17                
+  errors.ts       |   92.45 |    88.57 |     100 |   93.47 | 87,101-102        
+ src/auth         |   98.79 |    92.85 |     100 |   98.78 |                   
+  controller.ts   |     100 |      100 |     100 |     100 |                   
+  middleware.ts   |     100 |      100 |     100 |     100 |                   
+  routes.ts       |     100 |      100 |     100 |     100 |                   
+  schemas.ts      |     100 |      100 |     100 |     100 |                   
+  service.ts      |   95.83 |     87.5 |     100 |   95.83 | 66                
+  tokens.ts       |     100 |      100 |     100 |     100 |                   
+ src/bookings     |   98.59 |       95 |     100 |     100 |                   
+  controller.ts   |     100 |      100 |     100 |     100 |                   
+  routes.ts       |     100 |      100 |     100 |     100 |                   
+  schemas.ts      |     100 |      100 |     100 |     100 |                   
+  service.ts      |   97.72 |       95 |     100 |     100 | 133               
+ src/events       |      99 |       96 |     100 |   98.94 |                   
+  controller.ts   |     100 |      100 |     100 |     100 |                   
+  routes.ts       |     100 |      100 |     100 |     100 |                   
+  schemas.ts      |     100 |      100 |     100 |     100 |                   
+  service.ts      |    97.5 |    94.73 |     100 |   97.29 | 33                
+ src/shared       |     100 |      100 |     100 |     100 |                   
+  prisma.ts       |     100 |      100 |     100 |     100 |                   
+  prismaErrors.ts |     100 |      100 |     100 |     100 |                   
+  schemas.ts      |     100 |      100 |     100 |     100 |                   
+  validate.ts     |     100 |      100 |     100 |     100 |                   
+------------------|---------|----------|---------|---------|-------------------
+
+Test Suites: 20 passed, 20 total
+Tests:       273 passed, 273 total
+Snapshots:   0 total
+Time:        71.887 s
+Ran all test suites.

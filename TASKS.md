@@ -54,8 +54,8 @@ Rough plan: M0 to M2 on Saturday, M3 to M5 on Sunday.
 - [x] **T5.1** README: overview, architecture sketch, setup (backend and frontend), env vars, decisions summary, next steps, **My AI Usage** (tools, how used, reflection).
 - [x] **T5.2** Test report: run both suites with coverage, save the output under `docs/test-report/`, link from the README.
 - [x] **T5.3** Screenshots of every page (desktop and one mobile) in `docs/screenshots/`, embedded in the README.
-- [ ] **T5.4** Optional: deploy (frontend on Vercel, backend on a host with a persistent disk) and add the live link. Skip if short on time.
-- [ ] **T5.5** **Human:** export all AI sessions into `prompts/` unedited (see CLAUDE.md). Redact only credentials, personal info and local paths.
+- [!] **T5.4** Optional: deploy (frontend on Vercel, backend on a host with a persistent disk) and add the live link. Skip if short on time.
+- [!] **T5.5** **Human:** export all AI sessions into `prompts/` unedited (see CLAUDE.md). Redact only credentials, personal info and local paths.
 - [ ] **T5.6** Final check by a fresh reviewer against the deliverables list below, then submit the public repo link (or `git bundle create <full-name>.bundle --all` and `git bundle verify`).
 
 ## Deliverables checklist (T5.6)
@@ -86,3 +86,6 @@ Rough plan: M0 to M2 on Saturday, M3 to M5 on Sunday.
 - T5.1 README is a draft with two `TODO(author)` placeholders (planning chat link, personal reflection). Update its commit-history paragraph and commit count after the final commit. `prompts/` is still empty (T5.5).
 - Backend Jest timeout raised to 15 s after timeouts in the DB reset hook on a loaded machine.
 - Seeded events all start at the time of day the seed was run (11:48 pm in the screenshots).
+- 13 Dec: frontend restyled at the human's request to the Geist-based "case study" system (light and dark themes, ticket-stub event cards, category colours, hero, category chips). Behaviour unchanged; the first-time filter flash was fixed with `keepPreviousData`. Frontend: 303 tests in 30 files. Screenshots retaken.
+- 13 Dec: evaluator-style review run against Incubyte's stated criteria. Acted on: README summary block, assumptions list, fuller commit-history disclosure, extra known limitations (idempotency, ticket cap, admin visibility, Prisma CLI advisories), seed start times. Not built, by decision: idempotency keys, deployment (T5.4 skipped; recipe in the README).
+- T5.5 (13 Dec, human decision): the raw session transcripts are not published. `prompts/AI-USAGE-SUMMARY.md` holds a short summary of the workflow instead, and the README says so. This departs from the "unedited history" rule in `CLAUDE.md`.

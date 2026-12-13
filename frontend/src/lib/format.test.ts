@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatDateTime, formatInr, formatTime } from './format';
+import { formatDate, formatDateParts, formatDateTime, formatInr, formatTime } from './format';
 
 describe('formatInr', () => {
   it('shows whole rupees without decimals', () => {
@@ -45,5 +45,16 @@ describe('formatDate and formatTime', () => {
 
     expect(formatTime(iso)).toMatch(new RegExp(`^\\d{1,2}:${minutes}`));
     expect(formatTime(iso)).not.toContain('2027');
+  });
+});
+
+describe('formatDateParts', () => {
+  const iso = '2027-01-16T14:00:00.000Z';
+
+  it("gives the pieces of formatDate one by one, in the viewer's timezone", () => {
+    const { weekday, day, month, year } = formatDateParts(iso);
+
+    expect(`${weekday}, ${day} ${month}, ${year}`).toBe(formatDate(iso));
+    expect(day).toBe(String(new Date(iso).getDate()));
   });
 });

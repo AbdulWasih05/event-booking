@@ -7,5 +7,7 @@ module.exports = {
   setupFiles: ['<rootDir>/tests/helpers/testEnv.ts'],
   // All test files share one SQLite file, so they must not run in parallel.
   maxWorkers: 1,
+  // The default 5 s is too tight for the DB reset hook on a loaded machine or a slow CI runner.
+  testTimeout: 15000,
   collectCoverageFrom: ['src/**/*.ts', '!src/server.ts'],
 };

@@ -18,8 +18,11 @@ const DEMO_USERS = [
   { name: 'Demo User', email: 'user@example.com', password: 'User@12345', role: 'USER' },
 ];
 
+/** That many days from today at 7:30 pm (in the timezone the seed runs in), a believable show time. */
 function daysFromNow(days: number): Date {
-  return new Date(Date.now() + days * DAY_IN_MS);
+  const startsAt = new Date(Date.now() + days * DAY_IN_MS);
+  startsAt.setHours(19, 30, 0, 0);
+  return startsAt;
 }
 
 function demoEvents() {

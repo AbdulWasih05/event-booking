@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { bookTickets } from '../api/bookings';
 import { ApiError } from '../api/client';
@@ -31,6 +31,11 @@ function card(name: string) {
 
 function field(label: string) {
   return screen.getByLabelText(label);
+}
+
+/** The date and price filters sit behind "More filters" until they are asked for. */
+async function openMoreFilters(user: { click: (element: Element) => Promise<void> }) {
+  await user.click(screen.getByRole('button', { name: 'More filters' }));
 }
 
 function searchButton() {
@@ -80,6 +85,53 @@ describe('Events page: states', () => {
   });
 });
 
+describe('Events page: summary', () => {
+  it('says how many events are on sale and which one is next', async () => {
+    const later = makeEvent({
+      id: 'evt-3',
+      name: 'Later Show',
+      startsAt: '2027-03-01T14:00:00.000Z',
+    });
+    vi.mocked(listEvents).mockResolvedValue([later, indieNight, jazz]);
+    renderPage();
+
+    const summary = await screen.findByText(/on sale/);
+    expect(summary).toHaveTextContent('3 events on sale');
+    expect(summary).toHaveTextContent('next up: Indie Night');
+  });
+
+  it('skips a sold-out event when naming the next one', async () => {
+    const soldOut = makeEvent({
+      id: 'evt-0',
+      name: 'Gone Already',
+      startsAt: '2026-12-20T14:00:00.000Z',
+      seatsAvailable: 0,
+    });
+    vi.mocked(listEvents).mockResolvedValue([soldOut, jazz]);
+    renderPage();
+
+    const summary = await screen.findByText(/on sale/);
+    expect(summary).toHaveTextContent('2 events on sale');
+    expect(summary).toHaveTextContent('next up: Jazz by the Lake');
+  });
+
+  it('counts a single event in the singular', async () => {
+    vi.mocked(listEvents).mockResolvedValue([jazz]);
+    renderPage();
+
+    expect(await screen.findByText(/on sale/)).toHaveTextContent('1 event on sale');
+  });
+
+  it('says nothing while loading or when there are no events', async () => {
+    vi.mocked(listEvents).mockResolvedValue([]);
+    renderPage();
+
+    expect(screen.queryByText(/on sale/)).not.toBeInTheDocument();
+    await screen.findByRole('heading', { name: 'No upcoming events' });
+    expect(screen.queryByText(/on sale/)).not.toBeInTheDocument();
+  });
+});
+
 describe('Events page: search and filters', () => {
   beforeEach(() => {
     vi.mocked(listEvents).mockResolvedValue([indieNight, jazz]);
@@ -92,6 +144,7 @@ describe('Events page: search and filters', () => {
     await user.type(field('Event name'), ' jazz ');
     await user.type(field('Venue'), 'pune');
     await user.selectOptions(field('Category'), 'Concert');
+    await openMoreFilters(user);
     await user.type(field('From date'), '2027-01-10');
     await user.type(field('To date'), '2027-01-20');
     await user.type(field('Min price (₹)'), '499.50');
@@ -116,6 +169,7 @@ describe('Events page: search and filters', () => {
     vi.mocked(searchEvents).mockResolvedValue([jazz]);
     const { user } = renderPage();
 
+    await openMoreFilters(user);
     await user.type(field('Max price (₹)'), '0');
     await user.click(searchButton());
 
@@ -154,6 +208,7 @@ describe('Events page: search and filters', () => {
   it('refuses a date range that ends before it starts, without asking the server', async () => {
     const { user } = renderPage();
 
+    await openMoreFilters(user);
     await user.type(field('From date'), '2027-02-01');
     await user.type(field('To date'), '2027-01-01');
     await user.click(searchButton());
@@ -168,6 +223,7 @@ describe('Events page: search and filters', () => {
   it('refuses a minimum price above the maximum, and a price that is not an amount', async () => {
     const { user } = renderPage();
 
+    await openMoreFilters(user);
     await user.type(field('Min price (₹)'), '500');
     await user.type(field('Max price (₹)'), '499.99');
     await user.click(searchButton());
@@ -194,6 +250,7 @@ describe('Events page: search and filters', () => {
     );
     const { user } = renderPage();
 
+    await openMoreFilters(user);
     await user.type(field('Max price (₹)'), '99999999999');
     await user.click(searchButton());
 
@@ -203,6 +260,54 @@ describe('Events page: search and filters', () => {
       'Too big: expected number to be <=2147483647',
     );
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Events page: changing the filters', () => {
+  it('keeps the cards on screen, without the loading skeleton, until the new results arrive', async () => {
+    vi.mocked(listEvents).mockResolvedValue([indieNight, jazz]);
+    let deliver: (events: (typeof jazz)[]) => void = () => {};
+    vi.mocked(searchEvents).mockReturnValue(new Promise((resolve) => (deliver = resolve)));
+    const { user } = renderPage();
+    await screen.findByRole('article', { name: 'Indie Night' });
+
+    await user.click(screen.getByRole('button', { name: 'Concerts' }));
+
+    // The request is in flight: the chip has switched, the old list is still there, and is marked busy.
+    expect(screen.getByRole('button', { name: 'Concerts' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(searchEvents).toHaveBeenCalledWith({ category: 'concert' });
+    expect(screen.getByRole('article', { name: 'Indie Night' })).toBeInTheDocument();
+    expect(screen.queryByRole('status', { name: 'Loading events' })).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Events' })).toHaveAttribute('aria-busy', 'true');
+    expect(screen.getByText(/on sale/)).toHaveTextContent('2 events on sale');
+
+    deliver([jazz]);
+
+    await waitFor(() =>
+      expect(screen.queryByRole('article', { name: 'Indie Night' })).not.toBeInTheDocument(),
+    );
+    expect(screen.getByRole('article', { name: 'Jazz by the Lake' })).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Events' })).toHaveAttribute('aria-busy', 'false');
+  });
+
+  it('does not leave the old cards up when the server refuses the new filters', async () => {
+    vi.mocked(listEvents).mockResolvedValue([indieNight]);
+    vi.mocked(searchEvents).mockRejectedValue(
+      new ApiError(400, 'VALIDATION_ERROR', 'Invalid request', [
+        { path: 'query.name', message: 'Too long' },
+      ]),
+    );
+    const { user } = renderPage();
+    await screen.findByRole('article', { name: 'Indie Night' });
+
+    await user.type(field('Event name'), 'x');
+    await user.click(searchButton());
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Check your filters');
+    expect(screen.queryByRole('article')).not.toBeInTheDocument();
   });
 });
 
@@ -275,6 +380,7 @@ describe('Events page: focus after a refused search', () => {
     vi.mocked(listEvents).mockResolvedValue([indieNight]);
     const { user } = renderPage();
 
+    await openMoreFilters(user);
     await user.type(field('Max price (₹)'), 'cheap');
     await user.click(searchButton());
 
